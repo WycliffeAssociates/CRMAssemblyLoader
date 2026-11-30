@@ -116,12 +116,17 @@ namespace CRMAssemblyLoader
                         pluginStep["workflowactivitygroupname"] = $"{assemblyName} ({assemblyVersion})";
                     }
 
+                    Console.WriteLine($"Registering {typeName}");
                     service.Create(pluginStep);
                 }
                 else if (isWorkflowActivity)
                 {
                     // If it is a workflow step we need to update it so that argument changes are visible in the workflow editor.
+                    // The platform validates the type against its assembly on update, so pluginassemblyid must be sent;
+                    // without it the server looks up a pluginassembly with an empty id and the update fails.
                     Entity currentStep = service.Retrieve("plugintype", registeredPluginStep, new ColumnSet("typename", "friendlyname", "workflowactivitygroupname"));
+                    currentStep["pluginassemblyid"] = pluginAssembly.ToEntityReference();
+                    Console.WriteLine($"Refreshing workflow activity {typeName}");
                     service.Update(currentStep);
                 }
             }

@@ -5,20 +5,29 @@ An assembly CD tool for Dynamics CRM
 This tool updates a plugin inside of a dynamics environment
 
 # Building
-The easiest way to build is to use Visual Studio to compile the solution.
+Requires the .NET 10 SDK.
+
+`dotnet build CRMAssemblyLoader.sln -c Release`
 
 # Usage
-This is a command line tool so you are going to need to open an instance of command prompt in order to run it.
+This is a command line tool.
 
 Usage:
 
-`CRMAssemblyLoader.exe <connection string> <assembly>`
+`CRMAssemblyLoader <connection string> <assembly>`
 
 Example:
 
-`CRMAssemblyLoader.exe "AuthType=Office365;Username=user@domain.com; Password=password; Url=https://environment.crm.dynamics.com/;" Plugin.dll`
+`CRMAssemblyLoader "AuthType=ClientSecret;Url=https://environment.crm.dynamics.com/;ClientId=<app id>;ClientSecret=<secret>" Plugin.dll`
 
 This example will load the Plugin.dll assembly into the environment environment.crm.dynamics.com
+
+The connection string is passed to the Dataverse `ServiceClient`, so `AuthType=Office365` is no longer
+supported; use `ClientSecret`, `Certificate` or `OAuth` instead.
+
+The plug-in assembly must already be registered in the environment (matched by assembly name). The tool
+replaces its content, registers any new plug-in or workflow activity types, and refreshes existing
+workflow activities. It exits with an error if a registered type is missing from the new assembly.
 
 # Contributing
 If you find a bug or need additional functionality please submit an issue. If you are feeling

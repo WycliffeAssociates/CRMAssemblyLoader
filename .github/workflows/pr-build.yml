@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: read
 
@@ -15,14 +15,13 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Setup MSBuild
-      uses: microsoft/setup-msbuild@v2
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
 
-    - name: Setup NuGet
-      uses: NuGet/setup-nuget@v2
+    - name: Restore
+      run: dotnet restore CRMAssemblyLoader.sln
 
-    - name: Restore NuGet packages
-      run: nuget restore CRMAssemblyLoader.sln
-
-    - name: Build solution
-      run: msbuild CRMAssemblyLoader.sln /p:Configuration=Release /p:Platform="Any CPU"
+    - name: Build
+      run: dotnet build CRMAssemblyLoader.sln --configuration Release --no-restore
